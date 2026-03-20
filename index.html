@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Estudio Jurídico</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090f;--s1:#111118;--s2:#18181f;--s3:#20202a;
+  --border:#252530;--border2:#32323f;
+  --text:#eeeef5;--muted:#7878a0;--hint:#44445a;
+  --accent:#4f7cff;--accent2:#7da4ff;
+  --gold:#e8a020;--gold2:#fbbf24;
+  --green:#22c55e;--red:#ef4444;--orange:#f97316;
+  --urgent:#ef4444;--active:#22c55e;--waiting:#f97316;--archived:#44445a;--closed:#a78bfa;
+  --r:12px;--rs:8px;
+}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:5rem}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--s3);border-radius:3px}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── LOGIN ── */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:radial-gradient(ellipse at 30% 20%,rgba(79,124,255,.08) 0%,transparent 60%)}
+.login-card{background:var(--s1);border:1px solid var(--border);border-radius:18px;padding:2.25rem 2rem;width:100%;max-width:380px;animation:slideUp .25s ease}
+.login-logo{text-align:center;margin-bottom:2rem}
+.login-logo .icon{width:56px;height:56px;background:rgba(79,124,255,.12);border:1px solid rgba(79,124,255,.25);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto .875rem;font-size:24px}
+.login-logo h1{font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--text)}
+.login-logo p{font-size:12px;color:var(--muted);margin-top:4px}
+.login-users{display:flex;flex-direction:column;gap:8px;margin-bottom:1.25rem}
+.lu-btn{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:.875rem 1rem;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .2s;text-align:left;width:100%}
+.lu-btn:hover{border-color:var(--accent);background:rgba(79,124,255,.06)}
+.lu-btn.selected{border-color:var(--accent);background:rgba(79,124,255,.1)}
+.lu-avatar{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0}
+.lu-info .name{font-size:14px;font-weight:500;color:var(--text)}
+.lu-info .role{font-size:11px;color:var(--muted);margin-top:1px}
+.pw-field{position:relative;margin-bottom:.75rem}
+.pw-field input{width:100%;font-family:'Sora',sans-serif;font-size:14px;color:var(--text);background:var(--s2);border:1px solid var(--border);border-radius:var(--rs);padding:10px 40px 10px 14px;outline:none;transition:border-color .2s}
+.pw-field input:focus{border-color:var(--accent)}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px}
+.login-err{font-size:12px;color:var(--red);text-align:center;min-height:16px;margin-bottom:8px}
+.login-divider{text-align:center;font-size:11px;color:var(--hint);margin:.875rem 0}
+
+/* ── SHELL ── */
+.app-wrap{display:none}.app-wrap.open{display:block}
+.topbar{background:var(--s1);border-bottom:1px solid var(--border);padding:.875rem 1.25rem;max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-logo{width:30px;height:30px;background:rgba(79,124,255,.15);border:1px solid rgba(79,124,255,.3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--hint);transition:background .3s;flex-shrink:0}
+.sync-dot.ok{background:var(--green)}.sync-dot.err{background:var(--red)}.sync-dot.loading{background:var(--gold);animation:pulse 1s infinite}
+.sync-label{font-size:10px;color:var(--hint)}
+.ctrl-btn{background:transparent;border:1px solid var(--border);border-radius:var(--rs);padding:5px 11px;font-family:'Sora',sans-serif;font-size:11px;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap}
+.ctrl-btn:hover{border-color:var(--accent);color:var(--accent2)}
+.ctrl-btn.admin{border-color:var(--gold);color:var(--gold);background:rgba(232,160,32,.08)}
+.user-chip{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.user-dot{width:8px;height:8px;border-radius:50%}
+
+/* ── NAV TABS ── */
+.main-nav{background:var(--s1);border-bottom:1px solid var(--border);max-width:900px;margin:0 auto;display:flex;padding:0 1.25rem}
+.nav-tab{padding:.875rem 1rem;font-family:'Sora',sans-serif;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:transparent;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{color:var(--accent2);border-bottom-color:var(--accent)}
+.nav-badge{background:var(--accent);color:white;border-radius:8px;padding:1px 6px;font-size:10px;font-weight:600}
+.nav-badge.urgent{background:var(--urgent)}
+
+/* ── CONTENT ── */
+.content{max-width:900px;margin:0 auto;padding:1.25rem}
+
+/* ── SEARCH + FILTERS ── */
+.toolbar{display:flex;gap:8px;margin-bottom:1.125rem;flex-wrap:wrap}
+.search-wrap{flex:1;min-width:180px;position:relative}
+.search-wrap input{width:100%;font-family:'Sora',sans-serif;font-size:13px;color:var(--text);background:var(--s1);border:1px solid var(--border);border-radius:var(--rs);padding:8px 12px 8px 34px;outline:none;transition:border-color .2s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap input::placeholder{color:var(--hint)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--hint);font-size:14px;pointer-events:none}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;font-family:'Sora',sans-serif;font-size:11px;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap}
+.pill:hover{border-color:var(--border2);color:var(--text)}
+.pill.active{background:var(--accent);color:white;border-color:var(--accent)}
+
+/* ── EXPEDIENTE CARDS ── */
+.exp-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);margin-bottom:.625rem;transition:border-color .2s;animation:slideUp .2s ease;overflow:hidden}
+.exp-card:hover{border-color:var(--border2)}
+.exp-card.urgent-card{border-left:3px solid var(--urgent)}
+.exp-header{padding:.875rem 1rem;cursor:pointer;display:flex;align-items:flex-start;gap:10px}
+.exp-num{font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+.exp-caratula{font-size:14px;font-weight:600;color:var(--text);line-height:1.3;margin-bottom:5px}
+.exp-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--muted)}
+.status-badge{display:inline-flex;align-items:center;gap:4px;border-radius:5px;padding:2px 8px;font-size:10px;font-weight:600}
+.s-activo{background:rgba(34,197,94,.12);color:#22c55e}
+.s-urgente{background:rgba(239,68,68,.12);color:#ef4444}
+.s-espera{background:rgba(249,115,22,.12);color:#f97316}
+.s-archivado{background:rgba(68,68,90,.25);color:#8888aa}
+.s-ganado{background:rgba(167,139,250,.12);color:#a78bfa}
+.s-perdido{background:rgba(239,68,68,.08);color:#f87171}
+.exp-expand-icon{margin-left:auto;font-size:16px;color:var(--hint);transition:transform .2s;flex-shrink:0}
+.exp-card.open .exp-expand-icon{transform:rotate(180deg)}
+.exp-body{display:none;border-top:1px solid var(--border);padding:.875rem 1rem}
+.exp-card.open .exp-body{display:block}
+.exp-actions{display:flex;gap:8px;margin-bottom:.875rem;flex-wrap:wrap}
+
+/* ── TASKS INSIDE EXP ── */
+.task-list{display:flex;flex-direction:column;gap:6px;margin-bottom:.75rem}
+.task-row{display:flex;align-items:flex-start;gap:8px;background:var(--s2);border-radius:var(--rs);padding:.625rem .75rem;border:1px solid var(--border)}
+.task-row.done{opacity:.45}
+.chk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border2);background:transparent;cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.chk:hover{border-color:var(--accent2)}
+.chk.done{background:var(--green);border-color:var(--green)}
+.chk.done::after{content:'';display:block;width:4px;height:7px;border:1.5px solid #09090f;border-top:none;border-left:none;transform:rotate(45deg) translateY(-1px)}
+.task-body{flex:1;min-width:0}
+.task-txt{font-size:13px;font-weight:500;color:var(--text);line-height:1.3}
+.task-txt.x{text-decoration:line-through;color:var(--hint)}
+.task-info{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:10px;color:var(--muted)}
+.av{width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:600;flex-shrink:0}
+.priority-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.p-alta{background:var(--urgent)}.p-media{background:var(--gold)}.p-baja{background:var(--green)}
+.del-btn{background:transparent;border:none;cursor:pointer;color:var(--hint);font-size:16px;line-height:1;padding:0 2px;transition:color .2s;flex-shrink:0}
+.del-btn:hover{color:var(--red)}
+.due-tag{display:inline-flex;align-items:center;gap:3px;font-size:10px;border-radius:4px;padding:1px 6px}
+.due-ok{background:rgba(34,197,94,.1);color:var(--green)}
+.due-near{background:rgba(249,115,22,.1);color:var(--orange)}
+.due-over{background:rgba(239,68,68,.1);color:var(--red)}
+
+/* ── MINI FORM ── */
+.mini-form{background:var(--s2);border:1px solid var(--border);border-radius:var(--rs);padding:.75rem;margin-top:.5rem;animation:slideUp .15s ease}
+.mini-form h4{font-size:12px;font-weight:600;margin-bottom:.625rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.mf-row{display:flex;gap:6px;flex-wrap:wrap}
+.mf-field{flex:1;min-width:120px}
+.mf-field label{display:block;font-size:10px;color:var(--hint);margin-bottom:3px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+input[type="text"],input[type="date"],input[type="password"],select,textarea{width:100%;font-family:'Sora',sans-serif;font-size:12px;color:var(--text);background:var(--s3);border:1px solid var(--border);border-radius:6px;padding:7px 10px;outline:none;transition:border-color .2s;appearance:none;-webkit-appearance:none}
+input::placeholder,textarea::placeholder{color:var(--hint)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+option{background:var(--s2)}
+.sel-w{position:relative}.sel-w::after{content:'▾';position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--hint);font-size:10px;pointer-events:none}
+
+/* ── BUTTONS ── */
+.btn-p{padding:8px 14px;background:var(--accent);color:white;border:none;border-radius:var(--rs);font-family:'Sora',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:opacity .2s;white-space:nowrap}
+.btn-p:hover{opacity:.85}.btn-p:disabled{opacity:.35;cursor:not-allowed}
+.btn-s{padding:8px 12px;background:transparent;border:1px solid var(--border2);border-radius:var(--rs);font-family:'Sora',sans-serif;font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s}
+.btn-s:hover{color:var(--text);border-color:var(--border2)}
+.btn-danger{padding:7px 12px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:var(--rs);font-family:'Sora',sans-serif;font-size:11px;color:var(--red);cursor:pointer;transition:all .2s}
+.btn-danger:hover{background:rgba(239,68,68,.18)}
+.btn-icon{background:transparent;border:1px solid var(--border);border-radius:var(--rs);padding:6px 10px;font-family:'Sora',sans-serif;font-size:11px;color:var(--muted);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:4px}
+.btn-icon:hover{border-color:var(--border2);color:var(--text)}
+.add-row{width:100%;display:flex;align-items:center;gap:6px;background:transparent;border:1px dashed var(--border2);border-radius:var(--rs);padding:.625rem .875rem;color:var(--muted);font-family:'Sora',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;margin-top:.375rem}
+.add-row:hover{border-color:var(--accent);color:var(--accent2)}
+
+/* ── GENERAL TASKS PAGE ── */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem}
+.section-header h2{font-size:15px;font-weight:600}
+.gen-task-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:.875rem 1rem;margin-bottom:.5rem;display:flex;align-items:flex-start;gap:10px;transition:border-color .2s;animation:slideUp .2s ease}
+.gen-task-card:hover{border-color:var(--border2)}
+.gen-task-card.done{opacity:.45}
+
+/* ── ABOGADOS PAGE ── */
+.abog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.75rem;margin-bottom:1rem}
+.abog-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:1rem;display:flex;align-items:center;gap:12px;animation:slideUp .2s ease}
+.abog-avatar{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex-shrink:0}
+.abog-info .abog-name{font-size:14px;font-weight:600;color:var(--text)}
+.abog-info .abog-role{font-size:11px;color:var(--muted);margin-top:2px}
+.abog-info .abog-exp{font-size:10px;color:var(--hint);margin-top:3px}
+.abog-actions{margin-left:auto;display:flex;gap:4px}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;margin-bottom:1.25rem}
+.stat-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:.875rem 1rem}
+.stat-card .s-label{font-size:10px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.stat-card .s-val{font-size:24px;font-weight:600;color:var(--text);line-height:1}
+.stat-card .s-sub{font-size:11px;color:var(--hint);margin-top:3px}
+
+/* ── OVERLAY ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)}
+.overlay.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:1.5rem;width:100%;max-width:480px;animation:slideUp .15s ease;max-height:90vh;overflow-y:auto}
+.modal h2{font-size:17px;font-weight:600;margin-bottom:1.25rem}
+.modal-actions{display:flex;gap:8px;margin-top:1.25rem}
+.modal-field{margin-bottom:.875rem}
+.modal-field label{display:block;font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--hint);margin-bottom:4px}
+.fields-row{display:flex;gap:8px}.fields-row .modal-field{flex:1}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:3rem 1rem;color:var(--hint);font-size:13px}
+.empty .ico{font-size:32px;margin-bottom:.75rem;display:block}
+.empty p{margin-bottom:1rem}
+
+/* ── TOAST ── */
+#toast{display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--s2);border:1px solid var(--border2);color:var(--text);padding:9px 20px;border-radius:20px;font-size:12px;font-weight:500;z-index:400;white-space:nowrap;animation:slideUp .2s ease;box-shadow:0 8px 32px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+
+@media(max-width:600px){
+  .topbar{padding:.75rem 1rem}.content{padding:.875rem .875rem}
+  .abog-grid{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .mf-row{flex-direction:column}
+  .fields-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icon">⚖️</div>
+      <h1>Estudio Jurídico</h1>
+      <p>Sistema de gestión de expedientes</p>
+    </div>
+    <div class="login-divider">Seleccioná tu usuario</div>
+    <div class="login-users" id="login-users-list"></div>
+    <div class="pw-field" id="pw-field" style="display:none">
+      <input type="password" id="pw-input" placeholder="Contraseña" autocomplete="off"/>
+      <button class="pw-toggle" onclick="togglePw()">👁</button>
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <button class="btn-p" id="login-btn" style="display:none;width:100%;padding:10px;font-size:13px" onclick="doLogin()">Ingresar →</button>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app-wrap" class="app-wrap">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">⚖️</div>
+      <div>
+        <div class="topbar-title">Estudio Jurídico</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="sync-dot loading" id="sync-dot"></div>
+      <span class="sync-label" id="sync-label">Conectando...</span>
+      <div class="user-chip">
+        <div class="user-dot" id="user-dot"></div>
+        <span id="user-label"></span>
+      </div>
+      <button class="ctrl-btn" id="admin-btn" style="display:none" onclick="toggleAdmin()">⚡ Admin</button>
+      <button class="ctrl-btn" onclick="doLogout()">↩ Salir</button>
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="main-nav">
+    <button class="nav-tab active" id="ntab-exp" onclick="setTab('exp')">📁 Expedientes <span class="nav-badge" id="badge-exp">0</span></button>
+    <button class="nav-tab" id="ntab-tareas" onclick="setTab('tareas')">✅ Tareas generales <span class="nav-badge" id="badge-tareas">0</span></button>
+    <button class="nav-tab" id="ntab-abog" onclick="setTab('abog')">👨‍💼 Abogados</button>
+  </div>
+
+  <!-- ══ EXPEDIENTES TAB ══ -->
+  <div class="content" id="tab-exp">
+    <div class="stats-row" id="stats-row"></div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="exp-search" placeholder="Buscar por número o carátula..." oninput="renderExp()"/>
+      </div>
+      <div class="filter-pills" id="filter-pills"></div>
+      <button class="btn-p" onclick="openNewExp()">+ Expediente</button>
+    </div>
+    <div id="exp-list"></div>
+  </div>
+
+  <!-- ══ TAREAS GENERALES TAB ══ -->
+  <div class="content" id="tab-tareas" style="display:none">
+    <div class="section-header">
+      <h2>Tareas del estudio</h2>
+      <button class="btn-p" onclick="openNewGenTask()">+ Tarea</button>
+    </div>
+    <div class="toolbar" style="margin-bottom:1rem">
+      <div class="filter-pills" id="gen-filter-pills">
+        <button class="pill active" id="gpill-p" onclick="setGenTab('p')">Pendientes</button>
+        <button class="pill" id="gpill-d" onclick="setGenTab('d')">Completadas</button>
+      </div>
+    </div>
+    <div id="gen-task-list"></div>
+  </div>
+
+  <!-- ══ ABOGADOS TAB ══ -->
+  <div class="content" id="tab-abog" style="display:none">
+    <div class="section-header">
+      <h2>Abogados del estudio</h2>
+      <button class="btn-p" id="add-abog-btn" onclick="openNewAbog()" style="display:none">+ Abogado</button>
+    </div>
+    <div class="abog-grid" id="abog-grid"></div>
+  </div>
+
+</div>
+
+<!-- ══ MODAL: NUEVO EXPEDIENTE ══ -->
+<div class="overlay" id="modal-exp" onclick="bgClose(event,'modal-exp')">
+  <div class="modal">
+    <h2 id="modal-exp-title">Nuevo expediente</h2>
+    <div class="fields-row">
+      <div class="modal-field"><label>Nº Expediente</label><input type="text" id="exp-num" placeholder="Ej: 12345/2024"/></div>
+      <div class="modal-field"><label>Fecha de inicio</label><input type="date" id="exp-fecha"/></div>
+    </div>
+    <div class="modal-field"><label>Carátula</label><input type="text" id="exp-caratula" placeholder="Ej: García c/ López s/ Daños"/></div>
+    <div class="fields-row">
+      <div class="modal-field"><label>Estado</label>
+        <div class="sel-w"><select id="exp-estado">
+          <option value="activo">Activo</option>
+          <option value="urgente">Urgente</option>
+          <option value="espera">En espera</option>
+          <option value="archivado">Archivado</option>
+          <option value="ganado">Ganado</option>
+          <option value="perdido">Perdido</option>
+        </select></div>
+      </div>
+      <div class="modal-field"><label>Abogado responsable</label>
+        <div class="sel-w"><select id="exp-abogado"></select></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-p" style="flex:1" id="btn-save-exp" onclick="saveExp()">Guardar</button>
+      <button class="btn-s" onclick="closeOverlay('modal-exp')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: NUEVA TAREA GENERAL ══ -->
+<div class="overlay" id="modal-gen-task" onclick="bgClose(event,'modal-gen-task')">
+  <div class="modal">
+    <h2>Nueva tarea general</h2>
+    <div class="modal-field"><label>Descripción</label><input type="text" id="gt-desc" placeholder="Ej: Renovar matrícula profesional" maxlength="100"/></div>
+    <div class="fields-row">
+      <div class="modal-field"><label>Asignada a</label>
+        <div class="sel-w"><select id="gt-to"></select></div>
+      </div>
+      <div class="modal-field"><label>Asignada por</label>
+        <div class="sel-w"><select id="gt-by"></select></div>
+      </div>
+    </div>
+    <div class="fields-row">
+      <div class="modal-field"><label>Prioridad</label>
+        <div class="sel-w"><select id="gt-pri">
+          <option value="alta">Alta</option>
+          <option value="media" selected>Media</option>
+          <option value="baja">Baja</option>
+        </select></div>
+      </div>
+      <div class="modal-field"><label>Vencimiento</label><input type="date" id="gt-due"/></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-p" style="flex:1" id="btn-save-gt" onclick="saveGenTask()">Guardar</button>
+      <button class="btn-s" onclick="closeOverlay('modal-gen-task')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: NUEVO ABOGADO ══ -->
+<div class="overlay" id="modal-abog" onclick="bgClose(event,'modal-abog')">
+  <div class="modal">
+    <h2>Nuevo abogado</h2>
+    <div class="fields-row">
+      <div class="modal-field"><label>Nombre</label><input type="text" id="abog-name" placeholder="Dr. Juan Pérez" maxlength="50"/></div>
+      <div class="modal-field"><label>Contraseña</label><input type="password" id="abog-pass" placeholder="Contraseña de acceso" maxlength="30"/></div>
+    </div>
+    <div class="fields-row">
+      <div class="modal-field"><label>Especialidad</label><input type="text" id="abog-esp" placeholder="Ej: Civil, Penal, Laboral" maxlength="40"/></div>
+      <div class="modal-field"><label>Rol</label>
+        <div class="sel-w"><select id="abog-rol">
+          <option value="asociado">Asociado</option>
+          <option value="socio">Socio</option>
+          <option value="admin">Administrador</option>
+        </select></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-p" style="flex:1" id="btn-save-abog" onclick="saveAbog()">Agregar</button>
+      <button class="btn-s" onclick="closeOverlay('modal-abog')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════
+const BIN_ID  = '69bd698eb7ec241ddc8821f0';
+const API_KEY = '$2a$10$FAvGoB9bB1hPFAdwp6iQB.ItzDzZxtyaV/7avjvvWpzrcx.cDQ5ta';
+const API_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+
+// Usuario admin inicial hardcodeado
+const ADMIN_SEED = {id:'admin-seed',name:'Admin',pass:'admin123',rol:'admin',esp:'Administrador',color:'#4f7cff'};
+
+const DS = () => ({expedientes:[],tareas:[],abogados:[ADMIN_SEED]});
+let S = DS();
+let currentUser = null;
+let adminMode = false;
+let currentTab = 'exp';
+let genTab = 'p';
+let filterEstado = 'todos';
+let editingExpId = null;
+
+// ══════════════════════════════════════════════
+// PALETTE
+// ══════════════════════════════════════════════
+const COLORS=['#4f7cff','#22c55e','#f97316','#a78bfa','#f472b6','#34d399','#60a5fa','#fbbf24'];
+const gc = (i) => COLORS[i % COLORS.length];
+const ini = n => n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function timeAgo(ts){
+  const d=Date.now()-ts,m=Math.floor(d/60000),h=Math.floor(d/3600000),dy=Math.floor(d/86400000);
+  if(m<1)return'ahora';if(m<60)return`hace ${m}m`;if(h<24)return`hace ${h}h`;
+  return dy===1?'ayer':`hace ${dy}d`;
+}
+function fmtDate(str){if(!str)return'';const[y,m,d]=str.split('-');return`${d}/${m}/${y}`}
+function dueDays(str){if(!str)return null;const diff=new Date(str)-new Date(new Date().toISOString().slice(0,10));return Math.round(diff/86400000)}
+
+// ══════════════════════════════════════════════
+// SYNC
+// ══════════════════════════════════════════════
+const ss=(st,lb)=>{document.getElementById('sync-dot').className='sync-dot '+st;document.getElementById('sync-label').textContent=lb};
+async function fetchData(silent){
+  if(!silent)ss('loading','Sincronizando...');
+  try{
+    const r=await fetch(API_URL+'/latest',{headers:{'X-Master-Key':API_KEY}});
+    if(!r.ok)throw 0;
+    const d=(await r.json()).record;
+    if(!d.expedientes)d.expedientes=[];
+    if(!d.tareas)d.tareas=[];
+    if(!d.abogados||!d.abogados.length)d.abogados=[ADMIN_SEED];
+    S=Object.assign(DS(),d);
+    ss('ok','Sync · '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}));
+    if(currentUser)renderAll();
+  }catch{ss('err','Sin conexión')}
+}
+async function push(){
+  ss('loading','Guardando...');
+  try{
+    const r=await fetch(API_URL,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},body:JSON.stringify(S)});
+    if(!r.ok)throw 0;
+    ss('ok','Guardado · '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}));
+  }catch{ss('err','Error al guardar')}
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
+  clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display='none',2800);
+}
+
+// ══════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════
+let selectedLoginId = null;
+function renderLoginUsers(){
+  const el=document.getElementById('login-users-list');
+  el.innerHTML=S.abogados.map((a,i)=>`
+    <button class="lu-btn${selectedLoginId===a.id?' selected':''}" onclick="selectLogin('${a.id}')">
+      <div class="lu-avatar" style="background:${gc(i)}22;color:${gc(i)}">${ini(a.name)}</div>
+      <div class="lu-info">
+        <div class="name">${esc(a.name)}</div>
+        <div class="role">${a.rol==='admin'?'Administrador':a.esp||'Abogado'}</div>
+      </div>
+    </button>`).join('');
+}
+function selectLogin(id){
+  selectedLoginId=id;
+  renderLoginUsers();
+  document.getElementById('pw-field').style.display='block';
+  document.getElementById('login-btn').style.display='block';
+  document.getElementById('login-err').textContent='';
+  document.getElementById('pw-input').value='';
+  setTimeout(()=>document.getElementById('pw-input').focus(),50);
+}
+function togglePw(){const i=document.getElementById('pw-input');i.type=i.type==='password'?'text':'password'}
+function doLogin(){
+  const a=S.abogados.find(x=>x.id===selectedLoginId);
+  if(!a)return;
+  if(document.getElementById('pw-input').value===a.pass){
+    currentUser=a;adminMode=false;
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app-wrap').classList.add('open');
+    onLoginSuccess();
+  }else{document.getElementById('login-err').textContent='Contraseña incorrecta'}
+}
+function doLogout(){
+  currentUser=null;adminMode=false;
+  document.getElementById('app-wrap').classList.remove('open');
+  document.getElementById('login-screen').style.display='flex';
+  selectedLoginId=null;
+  document.getElementById('pw-field').style.display='none';
+  document.getElementById('login-btn').style.display='none';
+  document.getElementById('login-err').textContent='';
+  renderLoginUsers();
+}
+function toggleAdmin(){
+  adminMode=!adminMode;
+  const btn=document.getElementById('admin-btn');
+  btn.className='ctrl-btn'+(adminMode?' admin':'');
+  btn.textContent=adminMode?'⚡ Admin ON':'⚡ Admin';
+  document.getElementById('add-abog-btn').style.display=adminMode?'block':'none';
+  toast(adminMode?'⚡ Modo admin activado':'Modo admin desactivado');
+  renderAll();
+}
+function onLoginSuccess(){
+  const i=S.abogados.findIndex(x=>x.id===currentUser.id);
+  const col=gc(i>=0?i:0);
+  document.getElementById('user-dot').style.background=col;
+  document.getElementById('user-label').textContent=currentUser.name;
+  const isAdmin=currentUser.rol==='admin';
+  document.getElementById('admin-btn').style.display=isAdmin?'block':'none';
+  document.getElementById('add-abog-btn').style.display='none';
+  renderAll();
+}
+
+// ══════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════
+function setTab(t){
+  currentTab=t;
+  ['exp','tareas','abog'].forEach(x=>{
+    document.getElementById('tab-'+x).style.display=x===t?'block':'none';
+    document.getElementById('ntab-'+x).classList.toggle('active',x===t);
+  });
+  if(t==='abog')renderAbog();
+  if(t==='tareas')renderGenTasks();
+  if(t==='exp')renderExp();
+}
+function setGenTab(t){
+  genTab=t;
+  document.getElementById('gpill-p').classList.toggle('active',t==='p');
+  document.getElementById('gpill-d').classList.toggle('active',t==='d');
+  renderGenTasks();
+}
+
+// ══════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════
+function renderStats(){
+  const exps=S.expedientes;
+  const total=exps.length;
+  const urgente=exps.filter(e=>e.estado==='urgente').length;
+  const activo=exps.filter(e=>e.estado==='activo').length;
+  const pendTareas=exps.reduce((acc,e)=>acc+(e.tareas||[]).filter(t=>!t.done).length,0)
+    +(S.tareas||[]).filter(t=>!t.done).length;
+  document.getElementById('stats-row').innerHTML=`
+    <div class="stat-card"><div class="s-label">Expedientes</div><div class="s-val">${total}</div><div class="s-sub">${activo} activos</div></div>
+    <div class="stat-card"><div class="s-label">Urgentes</div><div class="s-val" style="color:var(--urgent)">${urgente}</div><div class="s-sub">requieren atención</div></div>
+    <div class="stat-card"><div class="s-label">Tareas pendientes</div><div class="s-val" style="color:var(--gold)">${pendTareas}</div><div class="s-sub">en todo el estudio</div></div>
+    <div class="stat-card"><div class="s-label">Abogados</div><div class="s-val">${S.abogados.length}</div><div class="s-sub">activos</div></div>`;
+  document.getElementById('badge-exp').textContent=total;
+  document.getElementById('badge-exp').className='nav-badge'+(urgente?' urgent':'');
+  document.getElementById('badge-tareas').textContent=(S.tareas||[]).filter(t=>!t.done).length||'';
+}
+
+// ══════════════════════════════════════════════
+// STATUS HELPERS
+// ══════════════════════════════════════════════
+const STATUS_LABEL={activo:'Activo',urgente:'Urgente',espera:'En espera',archivado:'Archivado',ganado:'Ganado',perdido:'Perdido'};
+const STATUS_CLS={activo:'s-activo',urgente:'s-urgente',espera:'s-espera',archivado:'s-archivado',ganado:'s-ganado',perdido:'s-perdido'};
+function statusBadge(estado){return`<span class="status-badge ${STATUS_CLS[estado]||'s-activo'}">${STATUS_LABEL[estado]||estado}</span>`}
+
+// ══════════════════════════════════════════════
+// EXPEDIENTES
+// ══════════════════════════════════════════════
+function renderExp(){
+  renderStats();
+  // filter pills
+  const estados=['todos','activo','urgente','espera','archivado','ganado','perdido'];
+  const pils=document.getElementById('filter-pills');
+  pils.innerHTML=estados.map(e=>`<button class="pill${filterEstado===e?' active':''}" onclick="setFilter('${e}')">${e==='todos'?'Todos':STATUS_LABEL[e]||e}</button>`).join('');
+
+  const q=(document.getElementById('exp-search').value||'').toLowerCase();
+  let list=[...S.expedientes];
+  if(filterEstado!=='todos')list=list.filter(e=>e.estado===filterEstado);
+  if(q)list=list.filter(e=>(e.numero||'').toLowerCase().includes(q)||(e.caratula||'').toLowerCase().includes(q));
+  // sort: urgentes primero
+  list.sort((a,b)=>(a.estado==='urgente'?-1:b.estado==='urgente'?1:0)||(b.createdAt-a.createdAt));
+
+  const el=document.getElementById('exp-list');
+  if(!list.length){el.innerHTML=`<div class="empty"><span class="ico">📁</span><p>No hay expedientes${q?' que coincidan con la búsqueda':''}</p></div>`;return}
+  el.innerHTML=list.map(e=>expCard(e)).join('');
+}
+function setFilter(f){filterEstado=f;renderExp()}
+
+function expCard(e){
+  const abogado=S.abogados.find(a=>a.id===e.abogadoId);
+  const ai=S.abogados.findIndex(a=>a.id===e.abogadoId);
+  const col=gc(ai>=0?ai:0);
+  const tareas=e.tareas||[];
+  const pendCount=tareas.filter(t=>!t.done).length;
+  return`<div class="exp-card${e.estado==='urgente'?' urgent-card':''}" id="ec-${e.id}">
+    <div class="exp-header" onclick="toggleExp('${e.id}')">
+      <div style="flex:1;min-width:0">
+        <div class="exp-num">Expte. ${esc(e.numero||'S/N')}</div>
+        <div class="exp-caratula">${esc(e.caratula||'Sin carátula')}</div>
+        <div class="exp-meta">
+          ${statusBadge(e.estado)}
+          ${abogado?`<div style="display:flex;align-items:center;gap:4px"><div class="av" style="background:${col}22;color:${col}">${ini(abogado.name)}</div><span>${esc(abogado.name)}</span></div>`:''}
+          ${e.fecha?`<span>📅 ${fmtDate(e.fecha)}</span>`:''}
+          ${pendCount>0?`<span style="color:var(--gold)">⏳ ${pendCount} tarea${pendCount!==1?'s':''} pendiente${pendCount!==1?'s':''}</span>`:''}
+        </div>
+      </div>
+      <div class="exp-expand-icon">▾</div>
+    </div>
+    <div class="exp-body" id="eb-${e.id}">
+      <div class="exp-actions">
+        <button class="btn-icon" onclick="editExp('${e.id}')">✏️ Editar</button>
+        <div class="sel-w" style="min-width:130px"><select onchange="changeEstado('${e.id}',this.value)" style="font-size:11px;padding:6px 24px 6px 8px">
+          ${Object.entries(STATUS_LABEL).map(([v,l])=>`<option value="${v}"${e.estado===v?' selected':''}>${l}</option>`).join('')}
+        </select></div>
+        ${adminMode?`<button class="btn-danger" onclick="deleteExp('${e.id}')">🗑 Eliminar</button>`:''}
+      </div>
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--hint);margin-bottom:.5rem">Tareas del expediente</div>
+      <div class="task-list" id="tl-${e.id}">${(tareas).map(t=>taskRowHTML(t,e.id)).join('')}</div>
+      <div id="tf-${e.id}" style="display:none">${taskFormHTML(e.id)}</div>
+      <button class="add-row" onclick="showTaskForm('${e.id}')"><span style="font-size:14px">+</span> Agregar tarea</button>
+    </div>
+  </div>`;
+}
+
+function toggleExp(id){
+  const card=document.getElementById('ec-'+id);
+  card.classList.toggle('open');
+}
+
+function taskRowHTML(t,expId){
+  const dd=dueDays(t.due);
+  let dueTag='';
+  if(t.due&&!t.done){
+    if(dd<0)dueTag=`<span class="due-tag due-over">⚠ Vencida</span>`;
+    else if(dd<=3)dueTag=`<span class="due-tag due-near">⏰ ${dd===0?'Hoy':dd===1?'Mañana':dd+'d'}</span>`;
+    else dueTag=`<span class="due-tag due-ok">📅 ${fmtDate(t.due)}</span>`;
+  }
+  const abogado=S.abogados.find(a=>a.id===t.assigneeId);
+  const ai=S.abogados.findIndex(a=>a.id===t.assigneeId);
+  const col=gc(ai>=0?ai:0);
+  return`<div class="task-row${t.done?' done':''}" id="tr-${t.id}">
+    <div class="priority-dot p-${t.priority||'media'}"></div>
+    <button class="chk${t.done?' done':''}" onclick="toggleExpTask('${expId}','${t.id}')"></button>
+    <div class="task-body">
+      <div class="task-txt${t.done?' x':''}">${esc(t.desc)}</div>
+      <div class="task-info">
+        ${abogado?`<div style="display:flex;align-items:center;gap:3px"><div class="av" style="background:${col}22;color:${col}">${ini(abogado.name)}</div><span>${esc(abogado.name)}</span></div>`:''}
+        ${dueTag}
+        <span>${timeAgo(t.createdAt)}</span>
+      </div>
+    </div>
+    <button class="del-btn" onclick="deleteExpTask('${expId}','${t.id}')">×</button>
+  </div>`;
+}
+
+function taskFormHTML(expId){
+  const abogOptions=S.abogados.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  return`<div class="mini-form">
+    <h4>Nueva tarea</h4>
+    <div class="mf-row">
+      <div class="mf-field" style="flex:2"><label>Descripción</label><input type="text" id="tf-desc-${expId}" placeholder="Ej: Presentar escrito" maxlength="100"/></div>
+      <div class="mf-field"><label>Asignado a</label><div class="sel-w"><select id="tf-to-${expId}">${abogOptions}</select></div></div>
+    </div>
+    <div class="mf-row" style="margin-top:6px">
+      <div class="mf-field"><label>Prioridad</label><div class="sel-w"><select id="tf-pri-${expId}"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select></div></div>
+      <div class="mf-field"><label>Vencimiento</label><input type="date" id="tf-due-${expId}"/></div>
+      <div class="mf-field" style="display:flex;align-items:flex-end;gap:6px">
+        <button class="btn-p" onclick="saveExpTask('${expId}')">Guardar</button>
+        <button class="btn-s" onclick="hideTaskForm('${expId}')">✕</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function showTaskForm(expId){document.getElementById('tf-'+expId).style.display='block';setTimeout(()=>document.getElementById('tf-desc-'+expId).focus(),50)}
+function hideTaskForm(expId){document.getElementById('tf-'+expId).style.display='none'}
+
+async function saveExpTask(expId){
+  const desc=document.getElementById('tf-desc-'+expId).value.trim();
+  if(!desc)return;
+  const assigneeId=document.getElementById('tf-to-'+expId).value;
+  const priority=document.getElementById('tf-pri-'+expId).value;
+  const due=document.getElementById('tf-due-'+expId).value;
+  const exp=S.expedientes.find(e=>e.id===expId);if(!exp)return;
+  if(!exp.tareas)exp.tareas=[];
+  exp.tareas.push({id:uid(),desc,assigneeId,priority,due,done:false,createdAt:Date.now()});
+  document.getElementById('tf-desc-'+expId).value='';
+  document.getElementById('tf-due-'+expId).value='';
+  renderExp();
+  // re-open card
+  setTimeout(()=>{document.getElementById('ec-'+expId).classList.add('open')},50);
+  await push();
+}
+
+async function toggleExpTask(expId,taskId){
+  const exp=S.expedientes.find(e=>e.id===expId);if(!exp)return;
+  const t=exp.tareas.find(t=>t.id===taskId);if(!t)return;
+  t.done=!t.done;
+  renderExp();
+  setTimeout(()=>{document.getElementById('ec-'+expId).classList.add('open')},50);
+  await push();
+}
+async function deleteExpTask(expId,taskId){
+  const exp=S.expedientes.find(e=>e.id===expId);if(!exp)return;
+  exp.tareas=exp.tareas.filter(t=>t.id!==taskId);
+  renderExp();
+  setTimeout(()=>{document.getElementById('ec-'+expId).classList.add('open')},50);
+  await push();
+}
+
+async function changeEstado(expId,estado){
+  const exp=S.expedientes.find(e=>e.id===expId);if(!exp)return;
+  exp.estado=estado;
+  renderExp();
+  setTimeout(()=>{document.getElementById('ec-'+expId).classList.add('open')},50);
+  await push();
+}
+
+async function deleteExp(expId){
+  if(!confirm('¿Eliminar este expediente y todas sus tareas?'))return;
+  S.expedientes=S.expedientes.filter(e=>e.id!==expId);
+  toast('Expediente eliminado');renderExp();await push();
+}
+
+function openNewExp(){
+  editingExpId=null;
+  document.getElementById('modal-exp-title').textContent='Nuevo expediente';
+  document.getElementById('exp-num').value='';
+  document.getElementById('exp-caratula').value='';
+  document.getElementById('exp-fecha').value=new Date().toISOString().slice(0,10);
+  document.getElementById('exp-estado').value='activo';
+  const sel=document.getElementById('exp-abogado');
+  sel.innerHTML=S.abogados.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  if(currentUser)sel.value=currentUser.id;
+  document.getElementById('modal-exp').classList.add('open');
+  setTimeout(()=>document.getElementById('exp-num').focus(),100);
+}
+function editExp(expId){
+  const e=S.expedientes.find(x=>x.id===expId);if(!e)return;
+  editingExpId=expId;
+  document.getElementById('modal-exp-title').textContent='Editar expediente';
+  document.getElementById('exp-num').value=e.numero||'';
+  document.getElementById('exp-caratula').value=e.caratula||'';
+  document.getElementById('exp-fecha').value=e.fecha||'';
+  document.getElementById('exp-estado').value=e.estado||'activo';
+  const sel=document.getElementById('exp-abogado');
+  sel.innerHTML=S.abogados.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  sel.value=e.abogadoId||'';
+  document.getElementById('modal-exp').classList.add('open');
+}
+async function saveExp(){
+  const numero=document.getElementById('exp-num').value.trim();
+  const caratula=document.getElementById('exp-caratula').value.trim();
+  if(!numero&&!caratula){toast('Completá al menos el número o la carátula');return}
+  const btn=document.getElementById('btn-save-exp');btn.disabled=true;btn.textContent='Guardando...';
+  const payload={numero,caratula,fecha:document.getElementById('exp-fecha').value,estado:document.getElementById('exp-estado').value,abogadoId:document.getElementById('exp-abogado').value};
+  if(editingExpId){
+    const exp=S.expedientes.find(e=>e.id===editingExpId);
+    if(exp)Object.assign(exp,payload);
+  }else{
+    S.expedientes.unshift({id:uid(),...payload,tareas:[],createdAt:Date.now()});
+  }
+  closeOverlay('modal-exp');renderExp();await push();
+  btn.disabled=false;btn.textContent='Guardar';
+  toast(editingExpId?'Expediente actualizado':'Expediente creado ✓');
+}
+
+// ══════════════════════════════════════════════
+// TAREAS GENERALES
+// ══════════════════════════════════════════════
+function renderGenTasks(){
+  const list=(S.tareas||[]).filter(t=>genTab==='p'?!t.done:t.done);
+  const el=document.getElementById('gen-task-list');
+  if(!list.length){el.innerHTML=`<div class="empty"><span class="ico">✅</span><p>${genTab==='p'?'No hay tareas pendientes':'No hay tareas completadas'}</p></div>`;return}
+  el.innerHTML=list.map(t=>{
+    const abogado=S.abogados.find(a=>a.id===t.assigneeId);
+    const abogBy=S.abogados.find(a=>a.id===t.assignedById);
+    const ai=S.abogados.findIndex(a=>a.id===t.assigneeId);
+    const col=gc(ai>=0?ai:0);
+    const dd=dueDays(t.due);
+    let dueTxt='';
+    if(t.due&&!t.done){
+      if(dd<0)dueTxt=`<span class="due-tag due-over">⚠ Vencida</span>`;
+      else if(dd<=3)dueTxt=`<span class="due-tag due-near">⏰ ${dd===0?'Hoy':dd===1?'Mañana':dd+'d'}</span>`;
+      else dueTxt=`<span class="due-tag due-ok">📅 ${fmtDate(t.due)}</span>`;
+    }
+    return`<div class="gen-task-card${t.done?' done':''}">
+      <div class="priority-dot p-${t.priority||'media'}" style="margin-top:3px"></div>
+      <button class="chk${t.done?' done':''}" onclick="toggleGenTask('${t.id}')"></button>
+      <div class="task-body" style="flex:1">
+        <div class="task-txt${t.done?' x':''}">${esc(t.desc)}</div>
+        <div class="task-info">
+          ${abogado?`<div style="display:flex;align-items:center;gap:3px"><div class="av" style="background:${col}22;color:${col}">${ini(abogado.name)}</div><span>${esc(abogado.name)}</span></div>`:''}
+          ${abogBy?`<span style="color:var(--hint)">de ${esc(abogBy.name)}</span>`:''}
+          ${dueTxt}
+          <span>${timeAgo(t.createdAt)}</span>
+        </div>
+      </div>
+      <button class="del-btn" onclick="deleteGenTask('${t.id}')">×</button>
+    </div>`;
+  }).join('');
+}
+function openNewGenTask(){
+  const abogOpts=S.abogados.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  document.getElementById('gt-to').innerHTML=abogOpts;
+  document.getElementById('gt-by').innerHTML=abogOpts;
+  if(currentUser){document.getElementById('gt-by').value=currentUser.id}
+  document.getElementById('gt-desc').value='';
+  document.getElementById('gt-due').value='';
+  document.getElementById('modal-gen-task').classList.add('open');
+  setTimeout(()=>document.getElementById('gt-desc').focus(),100);
+}
+async function saveGenTask(){
+  const desc=document.getElementById('gt-desc').value.trim();
+  if(!desc){document.getElementById('gt-desc').focus();return}
+  const btn=document.getElementById('btn-save-gt');btn.disabled=true;btn.textContent='Guardando...';
+  if(!S.tareas)S.tareas=[];
+  S.tareas.unshift({id:uid(),desc,assigneeId:document.getElementById('gt-to').value,assignedById:document.getElementById('gt-by').value,priority:document.getElementById('gt-pri').value,due:document.getElementById('gt-due').value,done:false,createdAt:Date.now()});
+  closeOverlay('modal-gen-task');renderGenTasks();renderStats();await push();
+  btn.disabled=false;btn.textContent='Guardar';toast('Tarea creada ✓');
+}
+async function toggleGenTask(id){
+  const t=S.tareas.find(x=>x.id===id);if(!t)return;
+  t.done=!t.done;renderGenTasks();renderStats();await push();
+}
+async function deleteGenTask(id){
+  S.tareas=S.tareas.filter(x=>x.id!==id);renderGenTasks();renderStats();await push();
+}
+
+// ══════════════════════════════════════════════
+// ABOGADOS
+// ══════════════════════════════════════════════
+function renderAbog(){
+  const el=document.getElementById('abog-grid');
+  el.innerHTML=S.abogados.map((a,i)=>`
+    <div class="abog-card">
+      <div class="abog-avatar" style="background:${gc(i)}22;color:${gc(i)}">${ini(a.name)}</div>
+      <div class="abog-info">
+        <div class="abog-name">${esc(a.name)}</div>
+        <div class="abog-role">${a.rol==='admin'?'Administrador':a.rol==='socio'?'Socio':'Asociado'}</div>
+        ${a.esp?`<div class="abog-exp">${esc(a.esp)}</div>`:''}
+        <div class="abog-exp">${S.expedientes.filter(e=>e.abogadoId===a.id).length} expediente${S.expedientes.filter(e=>e.abogadoId===a.id).length!==1?'s':''}</div>
+      </div>
+      <div class="abog-actions">
+        ${adminMode&&a.id!==currentUser.id?`<button class="btn-danger" onclick="deleteAbog('${a.id}')">×</button>`:''}
+      </div>
+    </div>`).join('');
+}
+function openNewAbog(){
+  document.getElementById('abog-name').value='';
+  document.getElementById('abog-pass').value='';
+  document.getElementById('abog-esp').value='';
+  document.getElementById('abog-rol').value='asociado';
+  document.getElementById('modal-abog').classList.add('open');
+  setTimeout(()=>document.getElementById('abog-name').focus(),100);
+}
+async function saveAbog(){
+  const name=document.getElementById('abog-name').value.trim();
+  const pass=document.getElementById('abog-pass').value.trim();
+  if(!name||!pass){toast('Completá nombre y contraseña');return}
+  const btn=document.getElementById('btn-save-abog');btn.disabled=true;btn.textContent='Guardando...';
+  S.abogados.push({id:uid(),name,pass,esp:document.getElementById('abog-esp').value.trim(),rol:document.getElementById('abog-rol').value});
+  closeOverlay('modal-abog');renderAbog();await push();
+  btn.disabled=false;btn.textContent='Agregar';toast(`${name} agregado ✓`);
+}
+async function deleteAbog(id){
+  const a=S.abogados.find(x=>x.id===id);
+  if(!confirm(`¿Eliminar a ${a.name}?`))return;
+  S.abogados=S.abogados.filter(x=>x.id!==id);
+  renderAbog();await push();toast('Abogado eliminado');
+}
+
+// ══════════════════════════════════════════════
+// OVERLAY
+// ══════════════════════════════════════════════
+function closeOverlay(id){document.getElementById(id).classList.remove('open')}
+function bgClose(e,id){if(e.target===document.getElementById(id))closeOverlay(id)}
+
+// ══════════════════════════════════════════════
+// RENDER ALL
+// ══════════════════════════════════════════════
+function renderAll(){
+  if(currentTab==='exp')renderExp();
+  else if(currentTab==='tareas')renderGenTasks();
+  else if(currentTab==='abog')renderAbog();
+  renderStats();
+}
+
+// ══════════════════════════════════════════════
+// KEYBOARD
+// ══════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.activeElement===document.getElementById('pw-input'))doLogin();
+    if(document.activeElement===document.getElementById('gt-desc'))saveGenTask();
+    if(document.activeElement===document.getElementById('exp-num')||document.activeElement===document.getElementById('exp-caratula'))saveExp();
+    if(document.activeElement===document.getElementById('abog-name'))document.getElementById('abog-pass').focus();
+  }
+  if(e.key==='Escape'){
+    ['modal-exp','modal-gen-task','modal-abog'].forEach(id=>closeOverlay(id));
+  }
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)fetchData(true)});
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+fetchData(false).then(()=>{
+  renderLoginUsers();
+  setInterval(()=>{if(currentUser)fetchData(true)},30000);
+});
+</script>
+</body>
+</html>
