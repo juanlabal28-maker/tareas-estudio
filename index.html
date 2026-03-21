@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Biblioteca Bilingüe</title>
+    <style>
+        :root { --bg: #fdf6e3; --text: #586e75; --accent: #d33682; --highlight: #eee8d5; }
+        body { font-family: 'Sitka Text', serif; background: var(--bg); color: var(--text); padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        #app { max-width: 650px; width: 100%; }
+        
+        /* Interfaz de Control */
+        #controls { 
+            background: #eee8d5; padding: 20px; border-radius: 12px; 
+            margin-bottom: 20px; width: 100%; box-sizing: border-box;
+            text-align: center; border: 2px dashed #93a1a1;
+        }
+        
+        input[type="file"] { display: none; }
+        .custom-file-upload {
+            background: #268bd2; color: white; padding: 12px 20px;
+            border-radius: 8px; cursor: pointer; display: inline-block;
+            font-weight: bold; margin-bottom: 10px;
+        }
+
+        /* Estilo de lectura */
+        h1 { color: #268bd2; text-align: center; }
+        .sentence { cursor: pointer; display: inline; border-radius: 4px; transition: 0.2s; padding: 2px 0; }
+        .sentence:hover { background: var(--highlight); }
+        .active .eng { color: var(--accent); font-weight: bold; border-bottom: 2px solid var(--accent); }
+        .trans { 
+            display: block; max-height: 0; overflow: hidden; transition: 0.4s ease-in-out; 
+            color: #859900; font-style: italic; font-size: 0.95em; 
+            border-left: 4px solid #859900; padding-left: 15px; margin: 0;
+        }
+        .active .trans { max-height: 300px; margin: 10px 0 20px 0; }
+        p { margin-bottom: 25px; line-height: 1.9; text-align: justify; }
+        
+        #reader-view { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="controls">
+        <h3>📚 Mi Colección</h3>
+        <p>Selecciona un archivo .json de tu iPhone</p>
+        <label class="custom-file-upload">
+            <input type="file" id="fileInput" accept=".json"/>
+            📂 Abrir Cuento
+        </label>
+    </div>
+
+    <div id="reader-view">
+        <h1 id="bookTitle"></h1>
+        <div id="content"></div>
+        <hr>
+        <button onclick="location.reload()" style="background:none; border:none; color:#268bd2; cursor:pointer; text-decoration:underline;">Cargar otro libro</button>
+    </div>
+</div>
+
+<script>
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                renderBook(data);
+            } catch (err) {
+                alert("Error: El archivo no es un JSON válido.");
+            }
+        };
+        reader.readAsText(file);
+    });
+
+    function renderBook(data) {
+        document.getElementById('controls').style.display = 'none';
+        document.getElementById('reader-view').style.display = 'block';
+        document.getElementById('bookTitle').innerText = data.title;
+        
+        const container = document.getElementById('content');
+        container.innerHTML = '';
+
+        data.paragraphs.forEach(para => {
+            const p = document.createElement('p');
+            para.sentences.forEach(sent => {
+                const span = document.createElement('span');
+                span.className = 'sentence';
+                span.onclick = (e) => { e.stopPropagation(); toggle(span); };
+                span.innerHTML = `<span class="eng">${sent.en} </span><span class="trans">${sent.es}</span>`;
+                p.appendChild(span);
+            });
+            container.appendChild(p);
+        });
+    }
+
+    function toggle(el) {
+        const wasActive = el.classList.contains('active');
+        document.querySelectorAll('.sentence').forEach(s => s.classList.remove('active'));
+        if (!wasActive) el.classList.add('active');
+    }
+
+    // Cerrar traducción al tocar fuera de una frase
+    document.body.onclick = function() {
+        document.querySelectorAll('.sentence').forEach(s => s.classList.remove('active'));
+    };
+</script>
+
+</body>
+</html>
